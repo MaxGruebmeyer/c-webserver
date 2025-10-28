@@ -36,7 +36,8 @@ int route_init()
     struct Route not_found_route;
 
     index_route.route = "/";
-    index_route.html = "<h1>Welcome to the index page!</h1>";
+    index_route.html = "<h1>Welcome to the index page!</h1>"
+        "<p>Other routes include /Unix and /Matheraum</p>";
 
     not_found_route.route = "/notfound";
     not_found_route.html = "<h1>404 NOT FOUND</h1>";
