@@ -263,11 +263,6 @@ static int start_listening(void)
             continue;
         }
 
-        if (errno == EINTR) {
-            log_info("Recv signal was interrupted!\n");
-            continue;
-        }
-
         if (errno != EAGAIN && errno != EWOULDBLOCK) {
             handle_recv_err();
         }
