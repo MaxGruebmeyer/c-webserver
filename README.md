@@ -60,7 +60,8 @@ However, since I've only tested it on Linux x86_64 I don't want to make any guar
 ### Well, how do I run the thing on Linux?
 
 Just use the project's Makefile and run `make` which will create an executable
-called `webserver` in the `bin` directory.
+called `webserver` in the `bin` directory. Running it will create a new instance
+listening on `127.0.0.1:8080`.
 
 Of course you can also compile the project manually using a compiler of your choice
 (gcc, llvm, ...) and linking all required files (e.g. everything in `src`).
