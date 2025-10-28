@@ -1,5 +1,9 @@
 # C-Webserver
 
+**Please note that all of this is still in-progress (though on hold),
+so you will encounter TODOs and some unfinished code here and there!**
+Please don't judge too harshly :)
+
 ## Why, how and the process
 
 This repo contains a rough draft of how a webserver could be implemented in C.
