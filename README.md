@@ -70,6 +70,13 @@ listening on `127.0.0.1:8080`.
 Of course you can also compile the project manually using a compiler of your choice
 (gcc, llvm, ...) and linking all required files (e.g. everything in `src`).
 
+## How to test
+
+Of course you can just open a browser and type `http://localhost:8080`, however
+your browser tries to load a lot of stuff (`favicon.ico`, ...) and not just the page itself.
+It will work, but there will be some errors/unserved request in the server logs.
+If you want a "better" log outpur, just use `curl`.
+
 ## TODO
 
 - Implement document generation with e.g. doxygen
