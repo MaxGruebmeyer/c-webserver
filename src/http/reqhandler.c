@@ -230,7 +230,5 @@ static int build_res(char *res, char *body, __attribute__((unused)) const unsign
         return -1;
     }
 
-    log_fatal("Hi: %s\n", res);
-
     return 0;
 }
