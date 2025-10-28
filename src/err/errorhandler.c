@@ -224,7 +224,7 @@ int handle_recv_err()
             log_error("Could not recv - recv buffer pointer points to outside the process's address space.\n");
             break;
         case EINTR:
-            log_error("Could not recv - recv was sigkilled.\n");
+            log_error("Could not recv - recv was interrupted by a signal.\n");
             break;
         case EINVAL:
             log_error("Could not recv - invalid argument.\n");
