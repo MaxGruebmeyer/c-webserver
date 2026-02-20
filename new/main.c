@@ -64,6 +64,42 @@ int create_listening_socket(const int force_addruse)
     return sockfd;
 }
 
+int graceful_shutdown(const int sockfd) {
+    int retval = EXIT_OK;
+
+    // Shutdown and close all active connections here
+    if (shutdown(sockfd, SHUT_WR) == -1) {
+        perror("Shutting down accept socket failed!");
+        retval |= EXIT_FAILURE;
+    }
+
+    int data_len;
+    char buf[RECV_MSG_LEN];
+
+    while (1) {
+        data_len = recv(sockfd, buf, sizeof(buf), 0);
+        if (data_len > 0 || errno == EINTR) {
+            printf("Still reading after shutdown!\n");
+            continue;
+        }
+
+        if (data_len == 0) {
+            break;
+        }
+
+        perror("Error during recv after shutdown!");
+        retval |= EXIT_FAILURE;
+        break;
+    }
+
+    if (close(sockfd) == -1) {
+        perror("Closing accept socket failed!");
+        retval |= EXIT_FAILURE;
+    }
+
+    return retval;
+}
+
 int main()
 {
     const int sockfd = create_listening_socket(1);
@@ -105,32 +141,7 @@ int main()
 
     printf("Stopped accepting new connections.\n");
 
-    // Shutdown and close all active connections here
-    if (shutdown(acceptfd, SHUT_WR) == -1) {
-        perror("Shutting down accept socket failed!");
-        shutdown_code |= EXIT_FAILURE;
-    }
-
-    while (1) {
-        data_len = recv(acceptfd, buf, sizeof(buf), 0);
-        if (data_len > 0 || errno == EINTR) {
-            printf("Still reading after shutdown!\n");
-            continue;
-        }
-
-        if (data_len == 0) {
-            break;
-        }
-
-        perror("Error during recv after shutdown!");
-        shutdown_code |= EXIT_FAILURE;
-        break;
-    }
-
-    if (close(acceptfd) == -1) {
-        perror("Closing accept socket failed!");
-        shutdown_code |= EXIT_FAILURE;
-    }
+    shutdown_code |= graceful_shutdown(acceptfd);
 
     printf("Killed all open client connections.\n");
     return shutdown_code;
