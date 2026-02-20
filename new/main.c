@@ -6,7 +6,6 @@
 #include <netinet/in.h>
 #include <arpa/inet.h>
 
-#include <poll.h>
 #include <pthread.h>
 
 #define HOST_ADDR "0.0.0.0"
@@ -61,21 +60,6 @@ int main()
     }
 
     printf("Accepted incoming connection!\n");
-
-    struct pollfd accept_pollfd = {
-        .fd = acceptfd,
-        .events = POLLIN | POLLRDNORM | POLLRDBAND | POLLPRI | POLLERR | POLLHUP,
-    };
-    struct pollfd poll_fds[] = { accept_pollfd };
-
-    printf("Calling poll!\n");
-    int polled_fd = poll(poll_fds, sizeof(poll_fds) / sizeof(typeof(poll_fds[0])), -1);
-    if (polled_fd == -1) {
-        perror("poll call failed!");
-        exit(EXIT_FAILURE);
-    }
-
-    printf("Poll event received!\n");
 
     // TODO (GM): Recv information here!
 
