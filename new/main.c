@@ -15,6 +15,9 @@
 
 #define EXIT_FAILURE 1
 
+// Declare rust function to be called.
+void call_from_c();
+
 int create_listening_socket()
 {
     // Address and connection options
@@ -66,7 +69,9 @@ int main()
     ssize_t data_len = recv(acceptfd, &buf, sizeof(buf) - 1, 0);
     buf[data_len] = '\0';
 
-    printf("Read data \"%s\"\n", buf);
+
+    call_from_c();
+    // printf("Read data \"%s\"\n", buf);
 
     return 0;
 }
