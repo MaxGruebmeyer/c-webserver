@@ -20,7 +20,7 @@
 // Declare rust function to be called.
 int32_t call_from_c(const char *buf, uint32_t buflen);
 
-int create_listening_socket()
+int create_listening_socket(const int force_addruse)
 {
     // Address and connection options
     const int max_connections = 1;
@@ -35,6 +35,16 @@ int create_listening_socket()
     if (sockfd == -1) {
         perror("Socket creation unsuccessful!");
         exit(EXIT_FAILURE);
+    }
+
+    if (force_addruse) {
+        printf("Forcing SO_REUSEADDR.\n");
+        const int reuse_addr = 1;
+
+        if (setsockopt(sockfd, SOL_SOCKET, SO_REUSEADDR, &reuse_addr, sizeof(reuse_addr)) == -1) {
+            perror("Setting socket option SO_REUSEADDR failed!");
+            exit(EXIT_FAILURE);
+        }
     }
 
     // Bind call
@@ -55,7 +65,7 @@ int create_listening_socket()
 
 int main()
 {
-    const int sockfd = create_listening_socket();
+    const int sockfd = create_listening_socket(1);
 
     struct sockaddr peer_addr;
     socklen_t peer_addrlen = sizeof(peer_addr);
