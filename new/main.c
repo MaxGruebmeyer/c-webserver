@@ -11,6 +11,8 @@
 #define HOST_ADDR "0.0.0.0"
 #define HOST_PORT 8080
 
+#define RECV_MSG_LEN 2048
+
 #define EXIT_FAILURE 1
 #define MAX_EPOLL_EVENTS 10
 
@@ -61,7 +63,11 @@ int main()
 
     printf("Accepted incoming connection!\n");
 
-    // TODO (GM): Recv information here!
+    char buf[RECV_MSG_LEN];
+    ssize_t data_len = recv(acceptfd, &buf, sizeof(buf) - 1, 0);
+    buf[data_len] = '\0';
+
+    printf("Read data \"%s\"\n", buf);
 
     return 0;
 }
