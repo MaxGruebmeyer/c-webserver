@@ -13,10 +13,12 @@
 
 #define RECV_MSG_LEN 2048
 
+#define EXIT_OK 0
 #define EXIT_FAILURE 1
+#define EXIT_SHUTDOWN 1 << 1
 
 // Declare rust function to be called.
-void call_from_c();
+int32_t call_from_c(const char *buf, uint32_t buflen);
 
 int create_listening_socket()
 {
@@ -67,11 +69,44 @@ int main()
 
     char buf[RECV_MSG_LEN];
     ssize_t data_len = recv(acceptfd, &buf, sizeof(buf) - 1, 0);
+    if (data_len == -1) {
+        perror("recv error!");
+        exit(EXIT_FAILURE);
+    } else if (data_len == 0) {
+        printf("Other party has initiated shutdown!\n");
+        exit(EXIT_SHUTDOWN);
+    }
+
     buf[data_len] = '\0';
+    const int rust_code = call_from_c(buf, data_len);
 
+    printf("Rust returned exit code %i!\n", rust_code);
 
-    call_from_c();
-    // printf("Read data \"%s\"\n", buf);
+    // Close server first, then kill all clients
+    printf("Initializing shutdown...\n");
+    int shutdown_code = EXIT_OK;
 
-    return 0;
+    // Shutdown is not needed because it is not in a TCP state
+    if (close(sockfd) == -1) {
+        perror("Shutting down server socket failed!");
+        shutdown_code |= EXIT_FAILURE;
+    }
+
+    printf("Stopped accepting new connections.\n");
+
+    // Shutdown and close all active connections here
+    if (shutdown(acceptfd, SHUT_WR) == -1) {
+        perror("Shutting down accept socket failed!");
+        shutdown_code |= EXIT_FAILURE;
+    }
+
+    // TODO (GM): Continue to recv here until other party closes!
+
+    if (close(acceptfd) == -1) {
+        perror("Closing accept socket failed!");
+        shutdown_code |= EXIT_FAILURE;
+    }
+
+    printf("Killed all open client connections.\n");
+    return shutdown_code;
 }
