@@ -80,43 +80,43 @@ int main()
 
     // TODO (GM): Recv information here!
 
-    // TODO (GM): Fix Epoll stuff!
-    // struct epoll_event epoll_events[MAX_EPOLL_EVENTS];
-    // struct epoll_event epoll_ev = {
-    //     .events = EPOLLIN,
-    //     .data.fd = acceptfd,
-    // };
-    // int epollfd = epoll_create1(0);
-
-    // if (epollfd == -1) {
-    //     perror("epoll_create1 failed!");
-    //     exit(EXIT_FAILURE);
-    // }
-
-    // if (epoll_ctl(epollfd, EPOLL_CTL_ADD, acceptfd, &epoll_ev) == -1) {
-    //     perror("epoll_ctl: acceptfd failed!");
-    //     exit(EXIT_FAILURE);
-    // }
-
-    // while(1) {
-    //     // Wait indefinitly
-    //     int nfds = epoll_wait(epollfd, epoll_events, MAX_EPOLL_EVENTS, -1);
-    //     if (nfds == -1) {
-    //         perror("epoll_wait failed!");
-    //         exit(EXIT_FAILURE);
-    //     }
-
-    //     printf("Epoll event received!\n");
-    //     for (int i = 0; i < nfds; ++i) {
-    //         if (epoll_events[i].data.fd != acceptfd) {
-    //             continue;
-    //         }
-
-
-
-
-    //     }
-    // }
-
     return 0;
 }
+
+// TODO (GM): Fix Epoll stuff!
+// struct epoll_event epoll_events[MAX_EPOLL_EVENTS];
+// struct epoll_event epoll_ev = {
+//     .events = EPOLLIN,
+//     .data.fd = acceptfd,
+// };
+// int epollfd = epoll_create1(0);
+
+// if (epollfd == -1) {
+//     perror("epoll_create1 failed!");
+//     exit(EXIT_FAILURE);
+// }
+
+// if (epoll_ctl(epollfd, EPOLL_CTL_ADD, acceptfd, &epoll_ev) == -1) {
+//     perror("epoll_ctl: acceptfd failed!");
+//     exit(EXIT_FAILURE);
+// }
+
+// while(1) {
+//     // Wait indefinitly
+//     int nfds = epoll_wait(epollfd, epoll_events, MAX_EPOLL_EVENTS, -1);
+//     if (nfds == -1) {
+//         perror("epoll_wait failed!");
+//         exit(EXIT_FAILURE);
+//     }
+
+//     printf("Epoll event received!\n");
+//     for (int i = 0; i < nfds; ++i) {
+//         if (epoll_events[i].data.fd != acceptfd) {
+//             continue;
+//         }
+
+
+
+
+//     }
+// }
