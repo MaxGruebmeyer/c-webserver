@@ -1,5 +1,6 @@
 #include <stdlib.h>
 #include <stdio.h>
+#include <errno.h>
 
 #include <unistd.h>
 #include <sys/socket.h>
@@ -78,7 +79,7 @@ int main()
     printf("Accepted incoming connection!\n");
 
     char buf[RECV_MSG_LEN];
-    ssize_t data_len = recv(acceptfd, &buf, sizeof(buf) - 1, 0);
+    ssize_t data_len = recv(acceptfd, buf, sizeof(buf) - 1, 0);
     if (data_len == -1) {
         perror("recv error!");
         exit(EXIT_FAILURE);
@@ -110,7 +111,21 @@ int main()
         shutdown_code |= EXIT_FAILURE;
     }
 
-    // TODO (GM): Continue to recv here until other party closes!
+    while (1) {
+        data_len = recv(acceptfd, buf, sizeof(buf), 0);
+        if (data_len > 0 || errno == EINTR) {
+            printf("Still reading after shutdown!\n");
+            continue;
+        }
+
+        if (data_len == 0) {
+            break;
+        }
+
+        perror("Error during recv after shutdown!");
+        shutdown_code |= EXIT_FAILURE;
+        break;
+    }
 
     if (close(acceptfd) == -1) {
         perror("Closing accept socket failed!");
