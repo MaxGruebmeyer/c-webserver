@@ -11,7 +11,9 @@ const INVALID_STR_ERR: i32 = -2;
 const INV_HTTP: i32 = -3;
 const NO_HEADER_BODY: i32 = -4;
 const NO_BODY: i32 = -5;
+const METHOD_NOT_SUPPORTED: i32 = -6;
 
+#[derive(PartialEq, Eq)]
 enum HttpMethod {
     UNKNOWN = 0,
     GET = 1,
@@ -51,6 +53,16 @@ pub extern "C" fn call_from_c(bufptr: *const c_char, buflen: u32) -> i32 {
         EitherOr::Left(code) => return code,
         EitherOr::Right((x, y, z)) => (x, y, z),
     };
+
+    let http_method = match get_http_method(method) {
+        HttpMethod::UNKNOWN => return METHOD_NOT_SUPPORTED,
+        x => x,
+    };
+
+    // Only support GET and HEAD for now
+    if http_method != HttpMethod::GET && http_method != HttpMethod::HEAD {
+        return METHOD_NOT_SUPPORTED;
+    }
 
     println!("{method}");
     println!("{path}");
@@ -112,4 +124,15 @@ fn get_mainheader_comp(main_header: &str) -> EitherOr<i32, (&str, &str, &str)> {
     };
 
     EitherOr::Right((method, path, version))
+}
+
+fn get_http_method(method: &str) -> HttpMethod {
+    match method {
+        "GET" => HttpMethod::GET,
+        "HEAD" => HttpMethod::HEAD,
+        "POST" => HttpMethod::POST,
+        "PATCH" => HttpMethod::PATCH,
+        "DELETE" => HttpMethod::DELETE,
+        _ => HttpMethod::UNKNOWN,
+    }
 }
