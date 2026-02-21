@@ -38,33 +38,9 @@ pub extern "C" fn call_from_c(bufptr: *const c_char, buflen: u32) -> i32 {
     println!("You just called a Rust function from C!");
     println!("Received a buffer of len {buflen} from C, it's content is:\n{buf}\n");
 
-    let header_body: Vec<_> = buf.split("\n\n")
-        .filter(|&x| !x.is_empty())
-        .collect();
-
-    if header_body.len() > 2 {
-        return INV_HTTP;
-    } else if header_body.len() == 0 {
-        return NO_HEADER_BODY;
-    }
-
-    println!("header_body length was {}", header_body.len());
-
-    let header = match header_body.first() {
-        None => return NO_HEADER_BODY,
-        Some(x) => x,
-    };
-
-    // TODO (GM): Of course this only works if header_body.len() == 2
-    // TODO (GM): What do we actually need the body for?
-    let _body = match header_body.last() {
-        None => return NO_BODY,
-        Some(x) => x,
-    };
-
-    let (main_header, header) = match header.split_once("\n") {
-        Some((x, y)) => (x, y),
-        None => return INV_HTTP,
+    let (main_header, header) = match get_http_comp(buf) {
+        EitherOr::Left(code) => return code,
+        EitherOr::Right((x, y)) => (x, y),
     };
 
     let headers: Vec<_> = header.split("\n")
@@ -73,7 +49,7 @@ pub extern "C" fn call_from_c(bufptr: *const c_char, buflen: u32) -> i32 {
 
     let (method, path, version) = match get_mainheader_comp(main_header) {
         EitherOr::Left(code) => return code,
-        EitherOr::Right((x, y, z)) => (x, y, z)
+        EitherOr::Right((x, y, z)) => (x, y, z),
     };
 
     println!("{method}");
@@ -89,6 +65,39 @@ pub extern "C" fn call_from_c(bufptr: *const c_char, buflen: u32) -> i32 {
     OK
 }
 
+fn get_http_comp(buf: &str) -> EitherOr<i32, (&str, &str)> {
+    let header_body: Vec<_> = buf.split("\n\n")
+        .filter(|&x| !x.is_empty())
+        .collect();
+
+    if header_body.len() > 2 {
+        return EitherOr::Left(INV_HTTP);
+    } else if header_body.len() == 0 {
+        return EitherOr::Left(NO_HEADER_BODY);
+    }
+
+    println!("header_body length was {}", header_body.len());
+
+    let header = match header_body.first() {
+        None => return EitherOr::Left(NO_HEADER_BODY),
+        Some(x) => x,
+    };
+
+    // TODO (GM): Of course this only works if header_body.len() == 2
+    // TODO (GM): What do we actually need the body for?
+    let _body = match header_body.last() {
+        None => return EitherOr::Left(NO_BODY),
+        Some(x) => x,
+    };
+
+    let (main_header, header) = match header.split_once("\n") {
+        Some((x, y)) => (x, y),
+        None => return EitherOr::Left(INV_HTTP),
+    };
+
+    EitherOr::Right((main_header, header))
+}
+
 fn get_mainheader_comp(main_header: &str) -> EitherOr<i32, (&str, &str, &str)> {
     let (method, path, version) = match main_header.split_once(" ") {
         None => return EitherOr::Left(INV_HTTP),
@@ -102,5 +111,5 @@ fn get_mainheader_comp(main_header: &str) -> EitherOr<i32, (&str, &str, &str)> {
         }
     };
 
-    return EitherOr::Right((method, path, version));
+    EitherOr::Right((method, path, version))
 }
