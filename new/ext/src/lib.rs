@@ -1,6 +1,8 @@
 use std::ffi::CStr;
 use std::os::raw::c_char;
 
+use std::collections::HashMap;
+
 // GENERIC_ERR is not yet used, but here as a potential placeholder in the future
 #[allow(dead_code)]
 const GENERIC_ERR: i32 = -1;
@@ -43,10 +45,6 @@ pub extern "C" fn call_from_c(bufptr: *const c_char, _buflen: u32) -> i32 {
         EitherOr::Right((x, y)) => (x, y),
     };
 
-    let headers: Vec<_> = header.split("\n")
-        .filter(|&x| !x.is_empty())
-        .collect();
-
     let (method, _path, _version) = match get_mainheader_comp(main_header) {
         EitherOr::Left(code) => return code,
         EitherOr::Right((x, y, z)) => (x, y, z),
@@ -62,8 +60,16 @@ pub extern "C" fn call_from_c(bufptr: *const c_char, _buflen: u32) -> i32 {
         return METHOD_NOT_SUPPORTED;
     }
 
-    for h in headers {
-        println!("{h}");
+    let headers_map: HashMap<&str, &str> = match header.split("\n")
+        .filter(|&x| !x.trim().is_empty())
+        .map(|x| x.split_once(": ").ok_or(INV_HTTP))
+        .collect::<Result<HashMap<_, _>, _>>() {
+            Ok(x) => x,
+            Err(x) => return x,
+    };
+
+    for (k, v) in headers_map {
+        println!("{k} -- {v}");
     }
 
     OK
@@ -71,7 +77,7 @@ pub extern "C" fn call_from_c(bufptr: *const c_char, _buflen: u32) -> i32 {
 
 fn get_http_comp(buf: &str) -> EitherOr<i32, (&str, &str)> {
     let header_body: Vec<_> = buf.split("\n\n")
-        .filter(|&x| !x.is_empty())
+        .filter(|&x| !x.trim().is_empty())
         .collect();
 
     if header_body.len() > 2 {
