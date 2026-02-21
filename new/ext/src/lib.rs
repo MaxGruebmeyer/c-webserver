@@ -12,6 +12,20 @@ const INV_HTTP: i32 = -3;
 const NO_HEADER_BODY: i32 = -4;
 const NO_BODY: i32 = -5;
 
+enum HttpMethod {
+    UNKNOWN = 0,
+    GET = 1,
+    HEAD = 2,
+    POST = 3,
+    PATCH = 4,
+    DELETE = 5,
+}
+
+enum EitherOr<T1, T2> {
+    Left(T1),
+    Right(T2)
+}
+
 // Tell compiler to not mangle the name of this function
 #[unsafe(no_mangle)]
 pub extern "C" fn call_from_c(bufptr: *const c_char, buflen: u32) -> i32 {
@@ -57,6 +71,15 @@ pub extern "C" fn call_from_c(bufptr: *const c_char, buflen: u32) -> i32 {
         .filter(|&x| !x.is_empty())
         .collect();
 
+    let (method, path, version) = match get_mainheader_comp(main_header) {
+        EitherOr::Left(code) => return code,
+        EitherOr::Right((x, y, z)) => (x, y, z)
+    };
+
+    println!("{method}");
+    println!("{path}");
+    println!("{version}");
+
     println!("Main header: {main_header}\n");
 
     for h in headers {
@@ -64,4 +87,20 @@ pub extern "C" fn call_from_c(bufptr: *const c_char, buflen: u32) -> i32 {
     }
 
     OK
+}
+
+fn get_mainheader_comp(main_header: &str) -> EitherOr<i32, (&str, &str, &str)> {
+    let (method, path, version) = match main_header.split_once(" ") {
+        None => return EitherOr::Left(INV_HTTP),
+        Some((x, y)) => {
+            let (a, b) = match y.split_once(" ") {
+                None => return EitherOr::Left(INV_HTTP),
+                Some((a, b)) => (a, b),
+            };
+
+            (x, a, b)
+        }
+    };
+
+    return EitherOr::Right((method, path, version));
 }
