@@ -30,15 +30,13 @@ enum EitherOr<T1, T2> {
 
 // Tell compiler to not mangle the name of this function
 #[unsafe(no_mangle)]
-pub extern "C" fn call_from_c(bufptr: *const c_char, buflen: u32) -> i32 {
+pub extern "C" fn call_from_c(bufptr: *const c_char, _buflen: u32) -> i32 {
+    // TODO (GM): Do we actually need buflen? What about null termination of string?
     let buf_cstr = unsafe { CStr::from_ptr(bufptr) };
     let buf = match buf_cstr.to_str() {
         Ok(s) => s,
         Err(_) => return INVALID_STR_ERR,
     };
-
-    println!("You just called a Rust function from C!");
-    println!("Received a buffer of len {buflen} from C, it's content is:\n{buf}\n");
 
     let (main_header, header) = match get_http_comp(buf) {
         EitherOr::Left(code) => return code,
@@ -49,7 +47,7 @@ pub extern "C" fn call_from_c(bufptr: *const c_char, buflen: u32) -> i32 {
         .filter(|&x| !x.is_empty())
         .collect();
 
-    let (method, path, version) = match get_mainheader_comp(main_header) {
+    let (method, _path, _version) = match get_mainheader_comp(main_header) {
         EitherOr::Left(code) => return code,
         EitherOr::Right((x, y, z)) => (x, y, z),
     };
@@ -63,12 +61,6 @@ pub extern "C" fn call_from_c(bufptr: *const c_char, buflen: u32) -> i32 {
     if http_method != HttpMethod::GET && http_method != HttpMethod::HEAD {
         return METHOD_NOT_SUPPORTED;
     }
-
-    println!("{method}");
-    println!("{path}");
-    println!("{version}");
-
-    println!("Main header: {main_header}\n");
 
     for h in headers {
         println!("{h}");
