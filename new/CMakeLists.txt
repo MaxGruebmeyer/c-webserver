@@ -46,3 +46,10 @@ target_link_libraries(webserver PRIVATE rustlib)
 set_target_properties(webserver PROPERTIES
     BUILD_RPATH ${RUST_TARGET_DIR}
 )
+
+add_custom_command(TARGET webserver POST_BUILD
+    COMMAND ${CMAKE_COMMAND} -E copy_directory
+            ${CMAKE_SOURCE_DIR}/src/data
+            ${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/data
+    COMMENT "Copying data directory to bin/"
+)
