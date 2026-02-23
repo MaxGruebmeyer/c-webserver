@@ -1,5 +1,6 @@
 #include <stdlib.h>
 #include <stdio.h>
+#include <string.h>
 
 #include <unistd.h>
 #include <sys/socket.h>
@@ -48,6 +49,11 @@ int main()
     const int rust_code = call_from_c(buf, data_len);
 
     printf("Rust returned exit code %i!\n", rust_code);
+
+    // TODO (GM): Fill buf dynamically!
+    char* answer = "HTTP/1.1 200 OK\n\n<h1>Hello motherfucker!</h1>";
+    strcpy(buf, answer);
+    send(acceptfd, buf, strlen(answer), 0);
 
     // Close server first, then kill all clients
     printf("Initializing shutdown...\n");
