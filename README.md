@@ -1,8 +1,13 @@
 # C-Webserver
 
-**Please note that all of this is still in-progress (though on hold),
-so you will encounter TODOs and some unfinished code here and there!**
-Please don't judge too harshly :)
+Webserver draft written in C, written for educational purposes. Unfinished,
+unpolished, and written during **my first year of my CS undergrad.**
+Do not judge my coding ability from this, I have learned a lot since then.
+But maybe this project is helpful for someone :)
+
+**It was built without AI, without Google, just from the Linux manpages.**
+I wanted to see what software development in the 80s would have felt like.
+Is it finished? No. Is it good? No. Did I have a lot of fun? Heck yeah!
 
 ## Why, how and the process
 
